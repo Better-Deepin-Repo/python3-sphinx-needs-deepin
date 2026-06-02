@@ -28,7 +28,7 @@ classifiers = [
 requires-python = ">=3.9,<4"
 dependencies = [
   "sphinx>=7.0,<9",
-  "requests-file~=2.1",             # external links
+  "requests-file>=2.1,<4.0",             # external links
   "requests~=2.32",                 # external links
   "jsonschema>=3.2.0",              # needsimport schema validation
   "sphinx-data-viewer~=0.1.5",      # needservice debug output
