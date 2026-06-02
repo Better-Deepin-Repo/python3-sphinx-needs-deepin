@@ -1,0 +1,22 @@
+From: Christian Bayle <bayle@debian.org>
+Date: Tue, 22 Apr 2025 22:49:21 +0200
+Subject: modify doc for offline
+
+Forwarded: not-needed
+---
+ docs/directives/needservice.rst | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/directives/needservice.rst b/docs/directives/needservice.rst
+index c5bb346..cd2f9ab 100644
+--- a/docs/directives/needservice.rst
++++ b/docs/directives/needservice.rst
+@@ -72,7 +72,7 @@ their content.
+ 
+ .. tip:: Click the small arrow under the need id to see all meta data.
+ 
+-.. need-example::
++.. code-block:: rst
+ 
+     .. needservice:: github-issues
+        :query: repo:useblocks/sphinx-needs node latexpdf

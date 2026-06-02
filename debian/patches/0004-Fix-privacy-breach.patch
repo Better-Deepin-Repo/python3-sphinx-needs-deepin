@@ -1,0 +1,22 @@
+From: Christian Bayle <bayle@debian.org>
+Date: Wed, 23 Apr 2025 01:20:47 +0200
+Subject: Fix privacy breach
+
+Forwarded: not-needed
+---
+ docs/docker.rst | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/docker.rst b/docs/docker.rst
+index 066eec4..b294372 100644
+--- a/docs/docker.rst
++++ b/docs/docker.rst
+@@ -15,7 +15,7 @@ Image                                    Build Status
+ ``danwos/sphinxneeds-latexpdf:latest``   |sphinxneeds-status|
+ =======================================  ==================== 
+ 
+-.. |sphinxneeds-status| image:: https://github.com/useblocks/sphinx-needs/actions/workflows/docker.yaml/badge.svg
++.. |sphinxneeds-status| image:: badge.svg
+    :target: https://github.com/useblocks/sphinx-needs/actions/workflows/docker.yaml
+ 
+ 

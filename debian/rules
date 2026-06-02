@@ -1,0 +1,128 @@
+#!/usr/bin/make -f
+
+# See debhelper(7) (uncomment to enable).
+# Output every command that modifies files on the build system.
+#export DH_VERBOSE = 1
+
+export PYBUILD_NAME=sphinx-needs
+# Build with furo theme
+export DOCS_THEME=furo
+# Workaround for:
+# mkdir -p failed for path /nonexistent/.config/matplotlib: [Errno 13] Permission denied: '/nonexistent'
+# Matplotlib created a temporary cache directory at /tmp/matplotlib-xxxxx ...
+export MPLCONFIGDIR=$(shell mktemp --tmpdir -d matplotlib-XXXXXXX)
+
+ifeq ($(PYBUILD_AUTOPKGTEST),1)
+# Skip test requiring test_app0 or plantuml or graphviz or node cypress or test_official (time, memory)
+# Skip benchmarks tests that fails because of memray issue with python 3.14 (See https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1123349)
+export PYBUILD_TEST_ARGS=--ignore=tests/benchmarks -m "not jstest" -k "not test_build_html and not test_doc_build_html and not test_build_json and not test_app0 and not test_needflow" tests
+else
+# Skip test requiring node install using unpackaged cypress (https://www.npmjs.com/package/cypress)
+# These tests are working only online adding npx dependancy
+# Disable unstable test_parallel_execution.py::test_doc_build_html
+# The test also fails in auto builder (See https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1117433)
+# This var seems not to be properly taken in account, replaced in dh_auto_test override with options taken from pyproject.toml
+export PYBUILD_TEST_ARGS=--ignore=tests/benchmarks -m "not jstest" -k "not test_build_html and not test_doc_build_html and not test_build_json" tests
+endif
+
+%:
+	dh $@ --with sphinxdoc --buildsystem=pybuild
+
+
+override_dh_auto_build: sphinx_needs/libs/html/datatables.min.js sphinx_needs/libs/html/datatables.min.css
+	dh_auto_build
+
+#execute_after_dh_auto_build-indep: export http_proxy=127.0.0.1:9
+#execute_after_dh_auto_build-indep: export https_proxy=127.0.0.1:9
+execute_after_dh_auto_build-indep:
+	# Replace badge downloaded with one debian made.
+	cp debian/badge.svg docs/
+	# Replace uptream provided plantuml with debian provided by plantuml package
+	[ -d docs/utils ] || mkdir docs/utils
+	if [ ! -L ./docs/utils/plantuml-1.2022.14.jar ] ; then \
+		ln -s /usr/share/plantuml/plantuml.jar ./docs/utils/plantuml-1.2022.14.jar ; \
+	fi
+	# HTML sphinx doc generator
+	export LANG=en_US.UTF-8; \
+	export LANGUAGE=en_US.UTF-8; \
+	export SPHINXOPTS="-D language=en" ; \
+	export PYTHONHASHSEED=0 ; \
+	PYTHONPATH=. python3 -m sphinx -N -bhtml \
+	docs/ build/html 
+	# Remove build log
+	rm -f build/html/debug_filters.jsonl
+	# Remove cache
+	#rm -rf build/.doctrees
+
+override_dh_clean:
+	-rm -rf .pytest_cache/
+	-rm -f mem_out.bin
+	-rm -rf sphinx_needs/__pycache__/
+	-rm -rf sphinx_needs/api/__pycache__/
+	-rm -rf sphinx_needs/directives/__pycache__/
+	-rm -rf sphinx_needs/directives/needflow/__pycache__/
+	-rm -rf sphinx_needs/functions/__pycache__/
+	-rm -rf sphinx_needs/nodes/__pycache__/
+	-rm -rf sphinx_needs/roles/__pycache__/
+	-rm -rf sphinx_needs/services/__pycache__/
+	-rm -rf sphinx_needs/services/config/__pycache__/
+	-rm -rf tests/__pycache__/
+	-rm -rf tests/benchmarks/__pycache__/
+	-rm -rf tests/data/__pycache__/
+	-rm -rf tests/test_services/__pycache__/
+	-rm -rf tests/test_styles/__pycache__/
+	-rm -f docs/_static/tutorial_needs.json
+	-rm -f ./docs/badge.svg
+	-rm -f sphinx_needs/libs/html/datatables.min.js
+	-rm -f sphinx_needs/libs/html/datatables.min.css
+	-rm -f tests/doc_test/utils/plantuml.jar
+	[ ! -d tests/doc_test/utils ] || rmdir tests/doc_test/utils
+	dh_clean
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	# Replace uptream provided plantuml with debian provided by plantuml package
+	[ -d tests/doc_test/utils ] || mkdir tests/doc_test/utils
+	ln -s /usr/share/plantuml/plantuml.jar ./tests/doc_test/utils/plantuml.jar
+	#PYTHONPATH=. python3 -m pytest --ignore=tests/benchmarks -m "not jstest" -k "not test_app0" tests
+	#PYTHONPATH=. python3 -m pytest tests
+	dh_auto_test
+endif
+
+override_dh_compress:
+	# Do not compress sphinx doc (changelog.html for example)
+	dh_compress -Xpython-sphinx-needs-doc/html
+
+# Targets used to rebuild minified js and css removed from upstream tarball
+sphinx_needs/libs/html/datatables.min.js:
+	cat \
+	/usr/share/javascript/jquery-datatables-extensions/JSZip/jszip.min.js \
+	/usr/share/javascript/jquery-datatables-extensions/pdfmake/build/pdfmake.min.js \
+	/usr/share/javascript/jquery-datatables-extensions/pdfmake/build/vfs_fonts.js \
+	/usr/share/javascript/jquery-datatables/jquery.dataTables.min.js \
+	/usr/share/javascript/jquery-datatables-extensions/Buttons/js/dataTables.buttons.min.js \
+	/usr/share/javascript/jquery-datatables-extensions/Buttons/js/buttons.colVis.min.js \
+	/usr/share/javascript/jquery-datatables-extensions/Buttons/js/buttons.html5.min.js \
+	/usr/share/javascript/jquery-datatables-extensions/Buttons/js/buttons.print.min.js \
+	/usr/share/javascript/jquery-datatables-extensions/ColReorder/js/dataTables.colReorder.min.js \
+	/usr/share/javascript/jquery-datatables-extensions/FixedColumns/js/dataTables.fixedColumns.min.js \
+	/usr/share/javascript/jquery-datatables-extensions/FixedHeader/js/dataTables.fixedHeader.min.js \
+	/usr/share/javascript/jquery-datatables-extensions/Responsive/js/dataTables.responsive.min.js \
+	/usr/share/javascript/jquery-datatables-extensions/Scroller/js/dataTables.scroller.min.js \
+	> $@
+		
+
+sphinx_needs/libs/html/datatables.min.css:
+	cat \
+	/usr/share/javascript/jquery-datatables/css/jquery.dataTables.min.css \
+	/usr/share/javascript/jquery-datatables-extensions/Buttons/css/buttons.dataTables.min.css \
+	/usr/share/javascript/jquery-datatables-extensions/ColReorder/css/colReorder.dataTables.min.css \
+	/usr/share/javascript/jquery-datatables-extensions/FixedColumns/css/fixedColumns.dataTables.min.css \
+	/usr/share/javascript/jquery-datatables-extensions/FixedHeader/css/fixedHeader.dataTables.min.css \
+	/usr/share/javascript/jquery-datatables-extensions/Responsive/css/responsive.dataTables.min.css \
+	/usr/share/javascript/jquery-datatables-extensions/Scroller/css/scroller.dataTables.min.css \
+	> $@
+
+# Build target for dfsg tarball
+tarxz:
+	mk-origtargz ../sphinx-needs-5.1.0.tar.gz

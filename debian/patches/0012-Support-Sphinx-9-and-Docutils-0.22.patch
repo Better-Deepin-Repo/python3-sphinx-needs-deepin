@@ -1,0 +1,231 @@
+From: Dmitry Shachnev <mitya57@debian.org>
+Date: Mon, 16 Feb 2026 17:57:17 +0300
+Subject: Support Sphinx 9 and Docutils 0.22
+
+(cherry picked from commit 384f26923d0e5a68ed122148af55715410c75cef)
+---
+ pyproject.toml                                     |  2 +-
+ .../test_build_html[test_app0].doctree.xml         |  2 +-
+ tests/conftest.py                                  | 25 +++++++++++-----------
+ tests/test_basic_doc.py                            | 16 +++++++++++++-
+ tests/test_layouts.py                              | 11 +++++++---
+ .../test_styles/test_style_css_js_registration.py  |  8 +++----
+ 6 files changed, 42 insertions(+), 22 deletions(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index da384b5..8a0c334 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -27,7 +27,7 @@ classifiers = [
+ ]
+ requires-python = ">=3.9,<4"
+ dependencies = [
+-  "sphinx>=7.0,<9",
++  "sphinx>=7.0,<10",
+   "requests-file~=2.1",             # external links
+   "requests~=2.32",                 # external links
+   "jsonschema>=3.2.0",              # needsimport schema validation
+diff --git a/tests/__snapshots__/test_basic_doc/test_build_html[test_app0].doctree.xml b/tests/__snapshots__/test_basic_doc/test_build_html[test_app0].doctree.xml
+index 2a99475..72a085b 100644
+--- a/tests/__snapshots__/test_basic_doc/test_build_html[test_app0].doctree.xml
++++ b/tests/__snapshots__/test_basic_doc/test_build_html[test_app0].doctree.xml
+@@ -7,4 +7,4 @@
+         <target anonymous="" ids="US_38823" refid="US_38823">
+         <Need classes="need need-story" ids="US_38823" refid="US_38823">
+         <target refid="needtable-index-0">
+-        <Needtable caption="Table from sphinx-needs 'needtable' directive" classes="" columns="('ID',\ 'ID') ('TITLE',\ 'Title') ('STATUS',\ 'Status') ('TYPE',\ 'Type') ('OUTGOING',\ 'Outgoing') ('TAGS',\ 'Tags')" colwidths="" docname="index" filter="status == "open"" filter_code="[]" filter_func="True" filter_warning="True" ids="needtable-index-0" lineno="12" show_filters="False" show_parts="False" sort="id_complete" sort_by="True" status="" style="" style_col="" style_row="" tags="" target_id="needtable-index-0" types="">
++        <Needtable caption="Table from sphinx-needs 'needtable' directive" classes="" columns="('ID',\ 'ID') ('TITLE',\ 'Title') ('STATUS',\ 'Status') ('TYPE',\ 'Type') ('OUTGOING',\ 'Outgoing') ('TAGS',\ 'Tags')" colwidths="" docname="index" filter="status == "open"" filter_code="[]" filter_func="True" filter_warning="True" ids="needtable-index-0" lineno="12" show_filters="0" show_parts="0" sort="id_complete" sort_by="True" status="" style="" style_col="" style_row="" tags="" target_id="needtable-index-0" types="">
+diff --git a/tests/conftest.py b/tests/conftest.py
+index c3c93af..781e8a4 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -16,7 +16,6 @@ import pytest
+ from docutils.nodes import document
+ from sphinx import version_info
+ from sphinx.application import Sphinx
+-from sphinx.testing.path import path
+ from sphinx.testing.util import SphinxTestApp
+ from sphinx.util.console import strip_colors
+ from syrupy.extensions.single_file import SingleFileSnapshotExtension, WriteMode
+@@ -35,7 +34,7 @@ def generate_random_string() -> str:
+     return "".join(secrets.choice(characters) for i in range(10))
+ 
+ 
+-def copy_srcdir_to_tmpdir(srcdir: path, tmp: path) -> path:
++def copy_srcdir_to_tmpdir(srcdir: Path, tmp: Path) -> Path:
+     """
+     Copy Source Directory to Temporary Directory.
+ 
+@@ -48,8 +47,8 @@ def copy_srcdir_to_tmpdir(srcdir: path, tmp: path) -> path:
+ 
+     :return: Path to the newly created directory in the temporary directory.
+     """
+-    srcdir = path(__file__).parent.abspath() / srcdir
+-    tmproot = tmp.joinpath(generate_random_string()) / path(srcdir).basename()
++    srcdir = Path(__file__).parent.resolve() / srcdir
++    tmproot = tmp.joinpath(generate_random_string()) / Path(srcdir).name
+     shutil.copytree(srcdir, tmproot)
+     return tmproot
+ 
+@@ -205,7 +204,7 @@ def pytest_addoption(parser):
+ 
+ 
+ @pytest.fixture(scope="session")
+-def sphinx_test_tempdir(request) -> path:
++def sphinx_test_tempdir(request) -> Path:
+     """
+     Fixture to provide a temporary directory for Sphinx testing.
+ 
+@@ -221,17 +220,17 @@ def sphinx_test_tempdir(request) -> path:
+         request.config.getoption("--sn-build-dir") or tempfile.gettempdir()
+     )
+ 
+-    sphinx_test_tempdir = path(temp_base).joinpath("sn_test_build_data")
++    sphinx_test_tempdir = Path(temp_base).joinpath("sn_test_build_data")
+     utils_dir = sphinx_test_tempdir.joinpath("utils")
+ 
+     # if not (sphinx_test_tempdir.exists() and sphinx_test_tempdir.isdir()):
+-    sphinx_test_tempdir.makedirs(exist_ok=True)
++    sphinx_test_tempdir.mkdir(exist_ok=True)
+     # if not (utils_dir.exists() and utils_dir.isdir()):
+-    utils_dir.makedirs(exist_ok=True)
++    utils_dir.mkdir(exist_ok=True)
+ 
+     # copy plantuml.jar to current test tempdir. We want to do this once
+     # since the same plantuml.jar is used for each test
+-    plantuml_jar_file = path(__file__).parent.abspath() / "doc_test/utils"
++    plantuml_jar_file = Path(__file__).parent.resolve() / "doc_test/utils"
+     shutil.copytree(plantuml_jar_file, utils_dir, dirs_exist_ok=True)
+ 
+     return sphinx_test_tempdir
+@@ -267,10 +266,12 @@ def test_app(make_app, sphinx_test_tempdir, request):
+     # copy test srcdir to test temporary directory sphinx_test_tempdir
+     srcdir = builder_params.get("srcdir")
+     src_dir = copy_srcdir_to_tmpdir(srcdir, sphinx_test_tempdir)
+-    parent_path = Path(str(src_dir.parent.abspath()))
++    parent_path = src_dir.parent.resolve()
+ 
+-    if version_info >= (7, 2):
+-        src_dir = Path(str(src_dir))
++    if version_info < (7, 2):
++        from sphinx.testing.path import path
++
++        src_dir = path(str(src_dir))
+ 
+     # return sphinx.testing fixture make_app and new srcdir which is in sphinx_test_tempdir
+     app: SphinxTestApp = make_app(
+diff --git a/tests/test_basic_doc.py b/tests/test_basic_doc.py
+index 68b3eb8..b58bdd9 100644
+--- a/tests/test_basic_doc.py
++++ b/tests/test_basic_doc.py
+@@ -5,12 +5,15 @@ import os.path
+ import sys
+ from pathlib import Path
+ 
++import docutils
+ import pytest
+ from lxml import html as html_parser
+ from sphinx import version_info
+ from sphinx.testing.util import SphinxTestApp
+ from syrupy.filters import props
+ 
++from sphinx_needs.directives.needtable import Needtable
++
+ 
+ @pytest.mark.parametrize(
+     "test_app",
+@@ -22,8 +25,19 @@ def test_build_html(test_app: SphinxTestApp, snapshot_doctree):
+     app.build()
+     assert app._warning.getvalue() == ""
+ 
++    doctree = app.env.get_doctree("index")
++
++    # Normalize the tree for old docutils versions.
++    if docutils.__version_info__ < (0, 22):
++        for node in doctree.traverse():
++            if isinstance(node, Needtable):
++                if node.get("show_filters") is False:
++                    node["show_filters"] = 0
++                if node.get("show_parts") is False:
++                    node["show_parts"] = 0
++
+     # Check if doctree is correct.
+-    assert app.env.get_doctree("index") == snapshot_doctree
++    assert doctree == snapshot_doctree
+ 
+     # Basic checks for the generated html.
+     html = Path(app.outdir, "index.html").read_text()
+diff --git a/tests/test_layouts.py b/tests/test_layouts.py
+index 14abb11..f749bb5 100644
+--- a/tests/test_layouts.py
++++ b/tests/test_layouts.py
+@@ -1,3 +1,4 @@
++import docutils
+ import pytest
+ 
+ from tests.util import extract_needs_from_html
+@@ -33,15 +34,19 @@ def test_doc_build_html(test_app):
+     assert "custom footer for" in html
+ 
+     # Check image is correctly referenced
++    class_names = "align-center needs_image"
++    if docutils.__version_info__ < (0, 22):
++        class_names = "needs_image align-center"
++
+     assert (
+-        '<img alt="_images/smile.png" class="needs_image align-center" src="_images/smile.png" />'
++        f'<img alt="_images/smile.png" class="{class_names}" src="_images/smile.png" />'
+         in html
+     )
+ 
+     # Check a "root"-image is correctly referenced in subfolders
+     html_subfolder_1 = (app.outdir / "subfolder_1/index.html").read_text()
+     assert (
+-        '<img alt="../_images/smile.png" class="needs_image align-center" src="../_images/smile.png" />'
++        f'<img alt="../_images/smile.png" class="{class_names}" src="../_images/smile.png" />'
+         in html_subfolder_1
+     )
+     assert '<span class="needs_data">_images/smile.png</span>' in html_subfolder_1
+@@ -49,7 +54,7 @@ def test_doc_build_html(test_app):
+     # Check a "subfolder"-image is correctly referenced in subfolders
+     html_subfolder_2 = (app.outdir / "subfolder_2/index.html").read_text()
+     assert (
+-        '<img alt="../_images/subfolder_smile.png" class="needs_image align-center" src="../_images/subfolder_smile.png" />'
++        f'<img alt="../_images/subfolder_smile.png" class="{class_names}" src="../_images/subfolder_smile.png" />'
+         in html_subfolder_2
+     )
+     assert (
+diff --git a/tests/test_styles/test_style_css_js_registration.py b/tests/test_styles/test_style_css_js_registration.py
+index b774ad4..6ad0b8e 100644
+--- a/tests/test_styles/test_style_css_js_registration.py
++++ b/tests/test_styles/test_style_css_js_registration.py
+@@ -34,12 +34,12 @@ def test_file_registration(tmp_path: Path, make_app: type[SphinxTestApp]):
+     # Only check Sphinx-Needs files
+     css_files = [
+         x
+-        for x in sphinx_app.builder.css_files
++        for x in sphinx_app.builder._css_files
+         if x.filename.startswith("_static/sphinx-needs")
+     ]
+     script_files = [
+         x
+-        for x in sphinx_app.builder.script_files
++        for x in sphinx_app.builder._js_files
+         if x.filename.startswith("_static/sphinx-needs")
+     ]
+     css_run_1 = len(css_files)
+@@ -57,12 +57,12 @@ def test_file_registration(tmp_path: Path, make_app: type[SphinxTestApp]):
+     # Only check Sphinx-Needs files
+     css_files = [
+         x
+-        for x in sphinx_app.builder.css_files
++        for x in sphinx_app.builder._css_files
+         if x.filename.startswith("_static/sphinx-needs")
+     ]
+     script_files = [
+         x
+-        for x in sphinx_app.builder.script_files
++        for x in sphinx_app.builder._js_files
+         if x.filename.startswith("_static/sphinx-needs")
+     ]
+     css_run_2 = len(css_files)

@@ -1,0 +1,21 @@
+From: Christian Bayle <bayle@debian.org>
+Date: Wed, 17 Sep 2025 20:55:44 +0200
+Subject: Force plantuml lang for reproductibility
+
+---
+ docs/conf.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/conf.py b/docs/conf.py
+index c05e206..8572587 100644
+--- a/docs/conf.py
++++ b/docs/conf.py
+@@ -295,7 +295,7 @@ linkcheck_workers = 5
+ local_plantuml_path = os.path.join(
+     os.path.dirname(__file__), "utils", "plantuml-1.2022.14.jar"
+ )
+-plantuml = f"java -Djava.awt.headless=true -jar {local_plantuml_path}"
++plantuml = f"java -Djava.awt.headless=true -Duser.language=en -Duser.country=US -Duser.timezone=UTC -jar {local_plantuml_path}"
+ 
+ # plantuml_output_format = 'png'
+ plantuml_output_format = "svg"

@@ -1,0 +1,156 @@
+From: Christian Bayle <bayle@debian.org>
+Date: Mon, 2 Feb 2026 20:07:42 +0100
+Subject: Fix deprecated ast
+
+---
+ sphinx_needs/filter_common.py       | 22 +++++++++++-----------
+ sphinx_needs/functions/functions.py | 36 ++++++++++++++++++------------------
+ 2 files changed, 29 insertions(+), 29 deletions(-)
+
+diff --git a/sphinx_needs/filter_common.py b/sphinx_needs/filter_common.py
+index 743525a..31a69d0 100644
+--- a/sphinx_needs/filter_common.py
++++ b/sphinx_needs/filter_common.py
+@@ -318,10 +318,10 @@ def _analyze_and_apply_expr(
+     :returns: the needs (potentially filtered),
+         and a boolean denoting if it still requires python eval filtering
+     """
+-    if isinstance(expr, (ast.Str, ast.Constant)):
+-        if isinstance(expr.s, (str, bool)):
++    if isinstance(expr, (ast.Constant, ast.Constant)):
++        if isinstance(expr.value, (str, bool)):
+             # "value" / True / False
+-            return needs if expr.s else needs.filter_ids([]), False
++            return needs if expr.value else needs.filter_ids([]), False
+ 
+     elif isinstance(expr, ast.Name):
+         # x
+@@ -335,19 +335,19 @@ def _analyze_and_apply_expr(
+             if (
+                 isinstance(expr.left, ast.Name)
+                 and len(expr.comparators) == 1
+-                and isinstance(expr.comparators[0], (ast.Str, ast.Constant))
++                and isinstance(expr.comparators[0], (ast.Constant, ast.Constant))
+             ):
+                 # x == "value"
+                 field = expr.left.id
+-                value = expr.comparators[0].s
++                value = expr.comparators[0].value
+             elif (
+-                isinstance(expr.left, (ast.Str, ast.Constant))
++                isinstance(expr.left, (ast.Constant, ast.Constant))
+                 and len(expr.comparators) == 1
+                 and isinstance(expr.comparators[0], ast.Name)
+             ):
+                 # "value" == x
+                 field = expr.comparators[0].id
+-                value = expr.left.s
++                value = expr.left.value
+             else:
+                 return needs, True
+ 
+@@ -371,11 +371,11 @@ def _analyze_and_apply_expr(
+                 and len(expr.comparators) == 1
+                 and isinstance(expr.comparators[0], (ast.List, ast.Tuple, ast.Set))
+                 and all(
+-                    isinstance(elt, (ast.Str, ast.Constant))
++                    isinstance(elt, (ast.Constant, ast.Constant))
+                     for elt in expr.comparators[0].elts
+                 )
+             ):
+-                values = [elt.s for elt in expr.comparators[0].elts]  # type: ignore[attr-defined]
++                values = [elt.value for elt in expr.comparators[0].elts]  # type: ignore[attr-defined]
+                 if expr.left.id == "id":
+                     # id in ["a", "b", ...]
+                     return needs.filter_ids(values), False
+@@ -386,13 +386,13 @@ def _analyze_and_apply_expr(
+                     # type in ["a", "b", ...]
+                     return needs.filter_types(values), False
+             elif (
+-                isinstance(expr.left, (ast.Str, ast.Constant))
++                isinstance(expr.left, (ast.Constant, ast.Constant))
+                 and len(expr.comparators) == 1
+                 and isinstance(expr.comparators[0], ast.Name)
+                 and expr.comparators[0].id == "tags"
+             ):
+                 # "value" in tags
+-                return needs.filter_has_tag([expr.left.s]), False
++                return needs.filter_has_tag([expr.left.value]), False
+ 
+     elif isinstance((and_op := expr), ast.BoolOp) and isinstance(and_op.op, ast.And):
+         # x and y and ...
+diff --git a/sphinx_needs/functions/functions.py b/sphinx_needs/functions/functions.py
+index 614a9a7..df34c7d 100644
+--- a/sphinx_needs/functions/functions.py
++++ b/sphinx_needs/functions/functions.py
+@@ -34,7 +34,7 @@ from sphinx_needs.views import NeedsView
+ 
+ logger = get_logger(__name__)
+ unicode = str
+-ast_boolean = ast.NameConstant
++ast_boolean = ast.Constant
+ 
+ 
+ class DynamicFunction(Protocol):
+@@ -462,24 +462,24 @@ def _analyze_func_string(
+ 
+     func_args: list[Any] = []
+     for arg in func_call.args:
+-        if isinstance(arg, ast.Num):
+-            func_args.append(arg.n)
+-        elif isinstance(arg, (ast.Str, ast.BoolOp)):
+-            func_args.append(arg.s)  # type: ignore
++        if isinstance(arg, ast.Constant):
++            func_args.append(arg.value)
++        elif isinstance(arg, (ast.Constant, ast.BoolOp)):
++            func_args.append(arg.value)  # type: ignore
+         elif isinstance(arg, ast.List):
+             arg_list: list[Any] = []
+             for element in arg.elts:
+-                if isinstance(element, ast.Num):
+-                    arg_list.append(element.n)
+-                elif isinstance(element, ast.Str):
+-                    arg_list.append(element.s)
++                if isinstance(element, ast.Constant):
++                    arg_list.append(element.value)
++                elif isinstance(element, ast.Constant):
++                    arg_list.append(element.value)
+             func_args.append(arg_list)
+         elif isinstance(arg, ast.Attribute):
+             if arg.value.id == "need" and need:  # type: ignore
+                 func_args.append(need[arg.attr])
+             else:
+                 raise FunctionParsingException("usage of need attribute not supported.")
+-        elif isinstance(arg, ast.NameConstant):
++        elif isinstance(arg, ast.Constant):
+             if isinstance(arg.value, bool):
+                 func_args.append(arg.value)
+             else:
+@@ -495,19 +495,19 @@ def _analyze_func_string(
+     for keyword in func_call.keywords:
+         kvalue = keyword.value
+         kkey = keyword.arg
+-        if isinstance(kvalue, ast.Num):
+-            func_kargs[kkey] = kvalue.n
+-        elif isinstance(kvalue, ast.Str):
+-            func_kargs[kkey] = kvalue.s
++        if isinstance(kvalue, ast.Constant):
++            func_kargs[kkey] = kvalue.value
++        elif isinstance(kvalue, ast.Constant):
++            func_kargs[kkey] = kvalue.value
+         elif isinstance(kvalue, ast_boolean):  # Check if Boolean
+             func_kargs[kkey] = kvalue.value
+         elif isinstance(kvalue, ast.List):
+             arg_list = []
+             for element in kvalue.elts:
+-                if isinstance(element, ast.Num):
+-                    arg_list.append(element.n)
+-                elif isinstance(element, ast.Str):
+-                    arg_list.append(element.s)
++                if isinstance(element, ast.Constant):
++                    arg_list.append(element.value)
++                elif isinstance(element, ast.Constant):
++                    arg_list.append(element.value)
+             func_kargs[kkey] = arg_list
+         else:
+             raise FunctionParsingException()

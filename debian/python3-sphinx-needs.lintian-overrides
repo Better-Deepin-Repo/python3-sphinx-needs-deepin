@@ -1,0 +1,3 @@
+# False positive, The package use rst file in it's code
+python3-sphinx-needs: package-contains-documentation-outside-usr-share-doc [usr/lib/python3/dist-packages/sphinx_needs/directives/needimport_template.rst]
+python3-sphinx-needs: package-contains-documentation-outside-usr-share-doc [usr/lib/python3/dist-packages/sphinx_needs/directives/needreport_template.rst]

@@ -1,0 +1,12 @@
+0001-Disable-intersphinx-net-access.patch
+0002-Fix-test-parallel-execution-assertion.patch
+0003-modify-doc-for-offline.patch
+0004-Fix-privacy-breach.patch
+0005-Fix-plantuml_output_format.patch
+0006-Remove-assertion-on-non-dfsg-files.patch
+0007-Set-reproducible-container-id.patch
+0008-Fix-unsorted-css-for-reproductibility.patch
+0009-Force-plantuml-lang-for-reproductibility.patch
+0010-Make-matplotlib-reproducible.patch
+0011-Fix-deprecated-ast.patch
+0012-Support-Sphinx-9-and-Docutils-0.22.patch

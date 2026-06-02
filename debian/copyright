@@ -1,0 +1,57 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Source: https://github.com/useblocks/sphinx-needs/blob/master/LICENSE
+Upstream-Name: sphinx-needs
+Upstream-Contact: useblocks GmbH <info@useblocks.com>
+Files-Excluded: */*.swf
+ */*.jar
+ */buttons.flash*
+ sphinx_needs/libs/html/datatables.min.*
+ sphinx_needs/libs/html/Buttons-1.5.1
+ sphinx_needs/libs/html/ColReorder-1.4.1
+ sphinx_needs/libs/html/DataTables-1.10.16
+ sphinx_needs/libs/html/datatables.min.css
+ sphinx_needs/libs/html/datatables.min.js
+ sphinx_needs/libs/html/FixedColumns-3.2.4
+ sphinx_needs/libs/html/FixedHeader-3.1.3
+ sphinx_needs/libs/html/JSZip-2.5.0
+ sphinx_needs/libs/html/pdfmake-0.1.32
+ sphinx_needs/libs/html/Responsive-2.2.1
+ sphinx_needs/libs/html/Scroller-1.4.4
+ docs/make.bat
+Comment: Removing min css and js files and rebuilding using
+ jquery-datatables-extensions and jquery-datatables debian packages.
+ Removing jar file, here plantuml.jar files replaced by debian plantuml.
+ Removing binary flash file. Removing make.bat that has git problems
+
+Files:
+ *
+Copyright:
+ 2016-2025, team useblocks
+License: Expat
+
+Files:
+ debian/*
+Copyright:
+ 2025 Christian Bayle <bayle@debian.org>
+License: Expat
+
+License: Expat
+ MIT License
+ .
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.

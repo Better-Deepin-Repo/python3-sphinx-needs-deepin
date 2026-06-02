@@ -1,0 +1,10 @@
+Document: sphinx-needs
+Title: Debian sphinx-needs Manual
+Author: https://github.com/useblocks/sphinx-needs/graphs/contributors
+Abstract: This is the documentation of sphinx-needs that is also
+ available online at https://sphinx-needs.readthedocs.io/en/latest/
+Section: Programming/Python
+
+Format: HTML
+Index: /usr/share/doc/python-sphinx-needs-doc/html/index.html
+Files: /usr/share/doc/python-sphinx-needs-doc/html/*.html

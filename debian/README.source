@@ -1,0 +1,31 @@
+sphinx-needs for Debian
+-----------------------
+
+sphinx-needs make use of libs assembled with https://datatables.net/download
+distributed by sphinx-needs in sphinx_needs/libs/html/ source directory
+
+Included libraries		Source Repository							Debian packages providing js and css 
+ * JSZip 2.5.0			https://github.com/Stuk/jszip/releases/tag/v2.5.0			libjs-jquery-datatables-extensions
+ * pdfmake 0.1.32		https://github.com/bpampuch/pdfmake/releases/tag/0.1.32			libjs-jquery-datatables-extensions
+ * DataTables 1.10.16		https://github.com/DataTables/DataTablesSrc/releases/tag/1.10.16	libjs-jquery-datatables
+				https://github.com/DataTables/DataTables/releases/tag/1.10.16
+				https://github.com/etd-framework/datatables-extensions.git		libjs-jquery-datatables-extensions
+ * Buttons 1.5.1		https://github.com/DataTables/Buttons/releases/tag/1.5.1		libjs-jquery-datatables-extensions
+ *  Column visibility 1.5.1	 https://github.com/DataTables/Buttons/releases/tag/1.5.1		libjs-jquery-datatables-extensions
+ *  HTML5 export 1.5.1		 https://github.com/DataTables/Buttons/releases/tag/1.5.1		libjs-jquery-datatables-extensions
+ *  Print view 1.5.1		 https://github.com/DataTables/Buttons/releases/tag/1.5.1		libjs-jquery-datatables-extensions
+ * ColReorder 1.4.1		https://github.com/DataTables/ColReorder/releases/tag/1.4.1		libjs-jquery-datatables-extensions
+ * FixedColumns 3.2.4		https://github.com/DataTables/FixedColumns/releases/tag/3.2.4		libjs-jquery-datatables-extensions
+ * FixedHeader 3.1.3		https://github.com/DataTables/FixedHeader/releases/tag/3.1.3		libjs-jquery-datatables-extensions
+ * Responsive 2.2.1		https://github.com/DataTables/Responsive/releases/tag/2.2.1		libjs-jquery-datatables-extensions
+ * Scroller 1.4.4		https://github.com/DataTables/Scroller/releases/tag/1.4.4		libjs-jquery-datatables-extensions
+
+JS policy requires to provide source for minified version. 
+It's done rebuilding sphinx_needs/libs/html/datatables.min.js sphinx_needs/libs/html/datatables.min.css 
+from libjs-jquery-datatables-extensions and libjs-jquery-datatables packages that build from not minified version.
+These debian provided version are a bit older but worked.
+The minified versions are removed in dfsg orig tarball.
+
+Plantuml provided jar is replaced with symlink on debian palntuml package and removed from upstream tarball as well
+
+ -- Christian Bayle <bayle@debian.org>  Mon, 03 Mar 2025 20:59:18 +0100

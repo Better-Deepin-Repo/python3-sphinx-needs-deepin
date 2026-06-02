@@ -1,0 +1,5 @@
+version=4
+# GitHub hosted projects.
+opts="repack,dversionmangle=auto,repacksuffix=+dfsg,filenamemangle=s%(?:.*?)?v?(@ANY_VERSION@@ARCHIVE_EXT@)%@PACKAGE@-$1%" \
+    https://github.com/useblocks/sphinx-needs/tags \
+    (?:.*?/)v?@ANY_VERSION@@ARCHIVE_EXT@
